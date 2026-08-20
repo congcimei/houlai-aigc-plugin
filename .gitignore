@@ -1,0 +1,4 @@
+*.exe
+*.zip
+release-manifest.json
+.DS_Store

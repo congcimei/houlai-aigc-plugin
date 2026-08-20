@@ -1,0 +1,27 @@
+{
+  "name": "houlai-aigc",
+  "version": "0.1.30",
+  "description": "Headless Houlai AIGC workflows through the local MCP server",
+  "author": {
+    "name": "Houlai AIGC",
+    "url": "https://github.com/congcimei"
+  },
+  "homepage": "https://github.com/congcimei/houlai-aigc-plugin",
+  "repository": "https://github.com/congcimei/houlai-aigc-plugin",
+  "keywords": ["aigc", "image", "video", "commerce", "automation"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Houlai AIGC",
+    "shortDescription": "Run Houlai creative workflows without opening the desktop app.",
+    "longDescription": "Connects Codex to the shared local Houlai Automation Host for scripts, images, video sources, commerce assets, and video-studio post-processing.",
+    "developerName": "Houlai AIGC",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": [
+      "Use Houlai to complete my creative production task.",
+      "Analyze this video and extract reusable creative insights.",
+      "Create a reviewed commerce asset workflow from my materials."
+    ]
+  },
+  "mcpServers": "./.mcp.json"
+}

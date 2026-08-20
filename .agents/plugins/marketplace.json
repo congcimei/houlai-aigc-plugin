@@ -1,0 +1,20 @@
+{
+  "name": "houlai-aigc",
+  "interface": {
+    "displayName": "Houlai AIGC"
+  },
+  "plugins": [
+    {
+      "name": "houlai-aigc",
+      "source": {
+        "source": "local",
+        "path": "./plugins/houlai-aigc"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
