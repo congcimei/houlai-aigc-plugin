@@ -52,7 +52,12 @@ try {
     }
 
     Write-Warning 'Installing the unsigned Houlai GitHub Community package. Windows may show Unknown Publisher or SmartScreen.'
-    $process = Start-Process -FilePath $installerPath -ArgumentList @('install', '--profile', 'mcp-companion') -Wait -PassThru -WindowStyle Hidden
+    $process = Start-Process -FilePath $installerPath -ArgumentList @(
+        'install',
+        '--profile', 'mcp-companion',
+        '--accept-unsigned-community-release',
+        '--expected-package-sha256', $package.sha256
+    ) -Wait -PassThru -WindowStyle Hidden
     if ($process.ExitCode -ne 0) {
         throw "Houlai Companion installer exited with code $($process.ExitCode)."
     }
