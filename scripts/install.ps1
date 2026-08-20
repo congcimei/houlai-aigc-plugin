@@ -1,11 +1,21 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true)]
     [ValidatePattern('^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$')]
-    [string]$Version,
+    [string]$Version = '0.1.30',
 
-    [Parameter(Mandatory = $true)]
-    [string]$ManifestUrl,
+    [string]$ManifestUrl = 'https://houlai.facezhuyun.com/release-manifest.json',
+
+    [ValidateSet('install', 'uninstall', 'status')]
+    [string]$Action = 'install',
+
+    [string]$InstallRoot,
+
+    [string]$DataRoot,
+
+    [ValidateSet('system', 'receipt')]
+    [string]$IntegrationMode = 'system',
+
+    [string]$IntegrationReceipt,
 
     [switch]$AcceptUnsignedCommunityRelease
 )
@@ -59,17 +69,30 @@ try {
         throw 'Downloaded installer does not match the release manifest.'
     }
 
-    Write-Warning 'Installing the unsigned Houlai CDN Community package. Windows may show Unknown Publisher or SmartScreen.'
-    $process = Start-Process -FilePath $installerPath -ArgumentList @(
-        'install',
+    Write-Warning 'Using the unsigned Houlai CDN Community package. Windows may show Unknown Publisher or SmartScreen.'
+    $installerArguments = @(
+        $Action,
         '--profile', 'mcp-companion',
         '--accept-unsigned-community-release',
         '--expected-package-sha256', $package.sha256
-    ) -Wait -PassThru -WindowStyle Hidden
+    )
+    if ($InstallRoot) { $installerArguments += @('--install-root', $InstallRoot) }
+    if ($DataRoot) { $installerArguments += @('--data-root', $DataRoot) }
+    $installerArguments += @('--integration-mode', $IntegrationMode)
+    if ($IntegrationReceipt) { $installerArguments += @('--integration-receipt', $IntegrationReceipt) }
+    if ($IntegrationMode -eq 'receipt' -and -not $IntegrationReceipt) {
+        throw 'IntegrationReceipt is required when IntegrationMode is receipt.'
+    }
+    $process = Start-Process -FilePath $installerPath -ArgumentList $installerArguments -Wait -PassThru -WindowStyle Hidden
     if ($process.ExitCode -ne 0) {
         throw "Houlai Companion installer exited with code $($process.ExitCode)."
     }
-    Write-Output "Houlai MCP Companion $Version installed. Start a new Codex thread before using the Plugin."
+    if ($Action -eq 'install') {
+        Write-Output "Houlai MCP Companion $Version installed. Start a new Codex thread before using the Plugin."
+    }
+    else {
+        Write-Output "Houlai MCP Companion $Version action completed: $Action."
+    }
 }
 finally {
     Remove-Item -LiteralPath $temporaryRoot -Recurse -Force -ErrorAction SilentlyContinue
