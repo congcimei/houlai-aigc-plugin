@@ -4,29 +4,33 @@ param(
     [ValidatePattern('^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$')]
     [string]$Version,
 
+    [Parameter(Mandatory = $true)]
+    [string]$ManifestUrl,
+
     [switch]$AcceptUnsignedCommunityRelease
 )
 
 $ErrorActionPreference = 'Stop'
-$repository = 'congcimei/houlai-aigc-plugin'
-$tag = "v$Version"
-$releaseBase = "https://github.com/$repository/releases/download/$tag"
 $temporaryRoot = Join-Path ([System.IO.Path]::GetTempPath()) "houlai-install-$([Guid]::NewGuid().ToString('N'))"
+$manifestUri = $null
+if (-not [Uri]::TryCreate($ManifestUrl, [UriKind]::Absolute, [ref]$manifestUri) -or $manifestUri.Scheme -ne 'https') {
+    throw 'ManifestUrl must be an absolute HTTPS URL.'
+}
 
 if (-not $AcceptUnsignedCommunityRelease) {
-    throw 'The GitHub Community package is not Authenticode signed. Re-run with -AcceptUnsignedCommunityRelease after reviewing this repository and the Windows warning.'
+    throw 'The CDN Community package is not Authenticode signed. Re-run with -AcceptUnsignedCommunityRelease after reviewing the distribution warning.'
 }
 
 New-Item -ItemType Directory -Path $temporaryRoot | Out-Null
 try {
     $manifestPath = Join-Path $temporaryRoot 'release-manifest.json'
-    Invoke-WebRequest -UseBasicParsing -Uri "$releaseBase/release-manifest.json" -OutFile $manifestPath
+    Invoke-WebRequest -UseBasicParsing -Uri $manifestUri.AbsoluteUri -OutFile $manifestPath
     $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
 
-    if ($manifest.schemaVersion -ne 'houlai.github-release/v1') {
+    if ($manifest.schemaVersion -ne 'houlai.cdn-release/v1') {
         throw "Unsupported release manifest schema: $($manifest.schemaVersion)"
     }
-    if ($manifest.releaseStatus -notin @('github-verified-unsigned', 'platform-trusted')) {
+    if ($manifest.releaseStatus -notin @('manifest-verified-unsigned', 'platform-trusted')) {
         throw "Unsupported release status: $($manifest.releaseStatus)"
     }
 
@@ -44,14 +48,18 @@ try {
     }
 
     $installerPath = Join-Path $temporaryRoot $package.filename
-    Invoke-WebRequest -UseBasicParsing -Uri "$releaseBase/$($package.filename)" -OutFile $installerPath
+    $installerUri = [Uri]::new($manifestUri, $package.filename)
+    if ($installerUri.Scheme -ne 'https' -or $installerUri.Host -ne $manifestUri.Host) {
+        throw 'The resolved installer URL must use the manifest HTTPS host.'
+    }
+    Invoke-WebRequest -UseBasicParsing -Uri $installerUri.AbsoluteUri -OutFile $installerPath
     $actualSize = (Get-Item -LiteralPath $installerPath).Length
     $actualHash = (Get-FileHash -LiteralPath $installerPath -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($actualSize -ne [Int64]$package.size -or $actualHash -ne $package.sha256) {
         throw 'Downloaded installer does not match the release manifest.'
     }
 
-    Write-Warning 'Installing the unsigned Houlai GitHub Community package. Windows may show Unknown Publisher or SmartScreen.'
+    Write-Warning 'Installing the unsigned Houlai CDN Community package. Windows may show Unknown Publisher or SmartScreen.'
     $process = Start-Process -FilePath $installerPath -ArgumentList @(
         'install',
         '--profile', 'mcp-companion',
