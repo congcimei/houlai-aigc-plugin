@@ -4,7 +4,7 @@
       "command": "houlai-mcp-proxy",
       "args": [],
       "env": {
-        "HOULAI_MCP_PLUGIN_VERSION": "0.1.30"
+        "HOULAI_MCP_PLUGIN_VERSION": "0.1.31"
       }
     }
   }

@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$')]
-    [string]$Version = '0.1.30',
+    [string]$Version = '0.1.31',
 
     [string]$ManifestUrl = 'https://houlai.facezhuyun.com/release-manifest.json',
 

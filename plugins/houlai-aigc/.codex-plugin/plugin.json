@@ -1,6 +1,6 @@
 {
   "name": "houlai-aigc",
-  "version": "0.1.30",
+  "version": "0.1.31",
   "description": "Headless Houlai AIGC workflows through the local MCP server",
   "author": {
     "name": "Houlai AIGC",
@@ -8,7 +8,13 @@
   },
   "homepage": "https://github.com/congcimei/houlai-aigc-plugin",
   "repository": "https://github.com/congcimei/houlai-aigc-plugin",
-  "keywords": ["aigc", "image", "video", "commerce", "automation"],
+  "keywords": [
+    "aigc",
+    "image",
+    "video",
+    "commerce",
+    "automation"
+  ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Houlai AIGC",

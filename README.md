@@ -4,7 +4,7 @@ Houlai AIGC connects Codex to local creative-production workflows for scripts, i
 
 ## Release status
 
-The Windows x64 Companion 0.1.30 package is published on the Houlai HTTPS CDN. Installing the marketplace alone does not install the local MCP runtime; use the bootstrap command below so the runtime and local Codex registration are installed together.
+The Windows x64 Companion 0.1.31 package is published on the Houlai HTTPS CDN. Installing the marketplace alone does not install the local MCP runtime; use the bootstrap command below so the runtime and local Codex registration are installed together.
 
 The pinned Windows installation flow will:
 
